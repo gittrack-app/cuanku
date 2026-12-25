@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CuanKu - Kalkulator HPP</title>
+<style>
+  *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
+  body{margin:0;background:#FFF7ED;padding:16px;color:#1c1917}
+  .header{text-align:center;margin:6px 0 14px}
+  .header img{width:92px;height:92px;border-radius:22px;box-shadow:0 4px 14px rgba(0,0,0,.12);object-fit:cover;background:#fff}
+  .header h1{margin:8px 0 2px;font-size:26px}.header h1 span{color:#ea580c}
+  .header p{margin:0;font-size:12px;color:#78716c;font-weight:600}
+  .card{background:#fff;border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:0 2px 10px rgba(0,0,0,.06);border:1px solid #fed7aa}
+  label{font-size:12px;font-weight:700;color:#44403c;display:block;margin:12px 0 5px}
+  input{width:100%;padding:11px 12px;border:1.5px solid #e7e5e4;border-radius:10px;font-size:14px;outline:none;background:#fafaf9}
+  .row{display:flex;gap:8px}.row>*{flex:1}
+  .bahan{background:#FFFBEB;border:1px dashed #fbbf24;border-radius:12px;padding:10px;margin-top:10px;position:relative}
+  .del{position:absolute;right:8px;top:8px;background:#fee2e2;color:#dc2626;border:none;padding:4px 8px;border-radius:8px;font-size:12px}
+  button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;font-size:14px;cursor:pointer}
+  .btn-add{background:#fef3c7;color:#92400e;margin-top:10px}
+  .btn-hitung{background:#ea580c;color:#fff;margin-top:14px;font-size:16px}
+  .result{background:#16a34a;color:#fff;border-radius:16px;padding:16px;margin-top:12px;display:none}
+  .big{font-size:32px;font-weight:900;margin:4px 0}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+  .box{background:rgba(255,255,255,.15);border-radius:12px;padding:10px}.box small{font-size:11px;opacity:.9}.box b{font-size:16px;display:block}
+  .note{font-size:12px;line-height:1.5;background:#fff7ed;border-radius:10px;padding:10px;margin-top:10px;color:#44403c}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+  .chip{padding:7px 10px;border-radius:20px;border:1.5px solid #fed7aa;background:#fff7ed;font-size:12px;font-weight:700;cursor:pointer;width:auto}
+  .chip.active{background:#ea580c;color:#fff;border-color:#ea580c}
+  .tabs{display:flex;gap:8px;margin-bottom:10px}
+  .tab{flex:1;padding:12px;border-radius:12px;border:2px solid #fed7aa;background:#fff;font-weight:800;font-size:13px;cursor:pointer}
+  .tab.active{background:#ea580c;color:#fff;border-color:#ea580c}
+  .sec{font-size:12px;font-weight:900;color:#ea580c;margin:14px 0 2px}
+  .compare{margin-top:12px;background:#fff;border:1px solid #e7e5e4;border-radius:12px;overflow:hidden}
+  .compare table{width:100%;border-collapse:collapse;font-size:13px}
+  .compare th{background:#fff7ed;text-align:left;padding:8px}.compare td{padding:8px;border-top:1px solid #f5f5f4}
+  .footer{text-align:center;font-size:11px;color:#a8a29e;padding:10px}
+</style>
+</head>
+<body>
+<div class="header">
+  <img src="cuanku.png" alt="CuanKu" onerror="this.style.display='none'">
+  <h1>Cuan<span>Ku</span></h1>
+  <p>Hitung HPP • Tentuin Harga • Gas Cuan! 💰</p>
+</div>
+
+<div class="card">
+  <div class="tabs">
+    <button class="tab active" id="tabMinuman" onclick="gantiKategori('minuman')">🥤 Minuman</button>
+    <button class="tab" id="tabMakanan" onclick="gantiKategori('makanan')">🍔 Makanan</button>
+  </div>
+  <div id="chipsArea"></div>
+  <label>Nama Produk</label><input id="nama" value="Matcha Latte">
+  <div class="row">
+    <div><label>Gelas Jadi (porsi)</label><input id="porsi" type="number" value="20"></div>
+    <div><label>Target Untung %</label><input id="margin" type="number" value="50"></div>
+  </div>
+</div>
+
+<div class="card">
+  <b>1. Bahan Baku</b>
+  <div id="listBahan"></div>
+  <button class="btn-add" onclick="tambahBahan()">+ Tambah Bahan</button>
+  <button class="btn-add" style="background:#dcfce7;color:#166534" onclick="tambahRasaBaru()">+ Simpan Sebagai Menu Baru</button>
+</div>
+
+<div class="card">
+  <b>2. Kemasan & Lain-lain</b>
+  <label>Kemasan total Rp</label><input id="kemasan" type="number" value="20000">
+  <label>Operasional total Rp</label><input id="operasional" type="number" value="15000">
+  <label>Tenaga Kerja total Rp</label><input id="gaji" type="number" value="20000">
+  <button class="btn-hitung" onclick="hitung()">HITUNG HPP 🔥</button>
+</div>
+
+<div class="result" id="hasil">
+  <h2 id="hasilNama">HPP</h2><div class="big" id="hpp">Rp 0</div><small>per gelas / porsi</small>
+  <div class="grid">
+    <div class="box"><small>Total Modal</small><b id="totalModal">Rp 0</b></div>
+    <div class="box"><small>Harga Jual Saran</small><b id="jual">Rp 0</b></div>
+    <div class="box"><small>Untung / Porsi</small><b id="untung">Rp 0</b></div>
+    <div class="box"><small>Untung / Produksi</small><b id="untungTotal">Rp 0</b></div>
+  </div>
+  <div class="note" id="saran"></div>
+</div>
+
+<div class="card">
+  <b>📊 Bandingin Semua Menu <span id="compareKategori">Minuman</span></b>
+  <div class="compare"><table><thead><tr><th>Menu</th><th>HPP</th><th>Jual Saran</th></tr></thead><tbody id="compareBody"></tbody></table></div>
+  <div class="note" id="compareNote"></div>
+</div>
+<div class="footer">Dibuat sigittwardoyo • CuanKu • Surabaya</div>
+
+<script>
+var kategori='minuman';
+var current='Matcha Latte';
+var DATA={
+ minuman:{
+  "Matcha Latte": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT 1L',harga:18000,jumlah:0.5},{nama:'Gula cair',harga:15000,jumlah:0.2},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Es Kelapa": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.3},{nama:'Gula cair',harga:15000,jumlah:0.2},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Brown Sugar": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.5},{nama:'Gula Aren Cair',harga:25000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Strawberry Matcha": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Strawberry',harga:30000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Mango Matcha": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.3},{nama:'Puree Mangga',harga:20000,jumlah:0.5},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Oat Latte": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu Oat 1L',harga:35000,jumlah:0.5},{nama:'Madu',harga:20000,jumlah:0.2},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Butterscotch": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Butterscotch',harga:42000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Lychee": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Sirup Lychee',harga:35000,jumlah:0.3},{nama:'Air Kelapa',harga:8000,jumlah:0.5},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Taro": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.2},{nama:'Bubuk Taro',harga:38000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Coconut Cloud": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Krim Kelapa',harga:15000,jumlah:0.3},{nama:'Susu UHT',harga:18000,jumlah:0.3},{nama:'Gula cair',harga:15000,jumlah:0.2},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Lemonade": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Sirup Lemon',harga:28000,jumlah:0.4},{nama:'Air + Gula',harga:15000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Matcha Banana": [{nama:'Bubuk Matcha',harga:45000,jumlah:0.3},{nama:'Pisang',harga:12000,jumlah:0.5},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Espresso": [{nama:'Biji Kopi 250gr',harga:45000,jumlah:0.2},{nama:'Air',harga:2000,jumlah:0.5}],
+  "Americano": [{nama:'Biji Kopi 250gr',harga:45000,jumlah:0.2},{nama:'Air + Es batu',harga:8000,jumlah:1}],
+  "Cappuccino": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Gula cair',harga:15000,jumlah:0.1},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Caffe Latte": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.5},{nama:'Gula cair',harga:15000,jumlah:0.1},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Mocha": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Saus Coklat',harga:35000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Caramel Latte": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Caramel',harga:38000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Hazelnut Latte": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Hazelnut',harga:40000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Vanilla Latte": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Vanilla',harga:35000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Kopi Susu Gula Aren": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Gula Aren Cair',harga:25000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Kopi Susu Pandan": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Pandan',harga:25000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Kopi Susu Butterscotch": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Sirup Butterscotch',harga:42000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Vietnam Drip": [{nama:'Kopi Robusta',harga:35000,jumlah:0.25},{nama:'SKM',harga:12000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Cold Brew": [{nama:'Biji Kopi',harga:55000,jumlah:0.3},{nama:'Air Mineral',harga:5000,jumlah:1},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Affogato": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Es Krim Vanilla',harga:25000,jumlah:0.4}],
+  "Kopi Kelapa": [{nama:'Biji Kopi',harga:45000,jumlah:0.2},{nama:'Air Kelapa',harga:8000,jumlah:0.8},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Es Kelapa Original": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Gula cair',harga:15000,jumlah:0.5},{nama:'SKM',harga:12000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Es Kelapa Lychee": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Sirup Lychee',harga:35000,jumlah:0.5},{nama:'SKM',harga:12000,jumlah:0.5},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Es Kelapa Lemonade": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Sirup Lemon',harga:28000,jumlah:0.5},{nama:'Lemon segar',harga:15000,jumlah:0.3},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Es Kelapa Butterscotch": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Sirup Butterscotch',harga:42000,jumlah:0.5},{nama:'Susu UHT',harga:18000,jumlah:0.5},{nama:'Es batu',harga:8000,jumlah:1}],
+  "Es Kelapa Brown Sugar": [{nama:'Kelapa muda',harga:8000,jumlah:2},{nama:'Gula Aren Cair',harga:25000,jumlah:0.6},{nama:'Susu UHT',harga:18000,jumlah:0.4},{nama:'Es batu',harga:8000,jumlah:1}]
+ },
+ makanan:{
+  "Mie Ayam Original": [{nama:'Mie kuning 1kg',harga:15000,jumlah:1},{nama:'Ayam 1kg',harga:34000,jumlah:0.5},{nama:'Sawi',harga:5000,jumlah:1},{nama:'Bumbu',harga:30000,jumlah:0.5},{nama:'Pangsit',harga:8000,jumlah:1}],
+  "Mie Ayam Bakso": [{nama:'Mie kuning 1kg',harga:15000,jumlah:1},{nama:'Ayam 1kg',harga:34000,jumlah:0.5},{nama:'Bakso',harga:30000,jumlah:0.3},{nama:'Sawi',harga:5000,jumlah:1},{nama:'Bumbu',harga:30000,jumlah:0.5}],
+  "Nasi Goreng": [{nama:'Beras 1kg',harga:14000,jumlah:0.25},{nama:'Telur 1kg',harga:28000,jumlah:0.08},{nama:'Ayam / Sosis',harga:35000,jumlah:0.1},{nama:'Bumbu + Kecap',harga:20000,jumlah:0.2}],
+  "Ayam Geprek": [{nama:'Ayam 1kg',harga:34000,jumlah:0.25},{nama:'Tepung Crispy',harga:18000,jumlah:0.1},{nama:'Cabai + Bawang',harga:30000,jumlah:0.1},{nama:'Nasi 1kg',harga:14000,jumlah:0.2},{nama:'Minyak Goreng',harga:20000,jumlah:0.15}]
+ }
+};
+function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID');}
+function gantiKategori(k){
+ kategori=k;
+ document.getElementById('tabMinuman').className='tab'+(k==='minuman'?' active':'');
+ document.getElementById('tabMakanan').className='tab'+(k==='makanan'?' active':'');
+ document.getElementById('compareKategori').innerText=k==='minuman'?'Minuman':'Makanan';
+ var first=Object.keys(DATA[k])[0]; pilihRasa(first);
+}
+function renderChips(){
+ var area=document.getElementById('chipsArea'); area.innerHTML='';
+ if(kategori==='minuman'){
+   var groups={Matcha:[],Kopi:[],'Es Kelapa':[]};
+   Object.keys(DATA.minuman).forEach(function(k){
+     var low=k.toLowerCase();
+     if(low.indexOf('matcha')!==-1) groups.Matcha.push(k);
+     else if(low.indexOf('kopi')!==-1 || ['espresso','americano','cappuccino','caffe latte','mocha','caramel latte','hazelnut latte','vanilla latte','vietnam drip','cold brew','affogato'].indexOf(low)!==-1) groups.Kopi.push(k);
+     else groups['Es Kelapa'].push(k);
+   });
+   Object.keys(groups).forEach(function(g){
+     var sec=document.createElement('div'); sec.className='sec'; sec.innerText=g==='Matcha'?'🍵 MATCHA':g==='Kopi'?'☕ KOPI':'🥥 ES KELAPA'; area.appendChild(sec);
+     var wrap=document.createElement('div'); wrap.className='chips';
+     groups[g].forEach(function(k){
+       var b=document.createElement('button'); b.className='chip'+(k===current?' active':''); b.innerText=k; b.onclick=(function(n){return function(){pilihRasa(n);};})(k); wrap.appendChild(b);
+     });
+     area.appendChild(wrap);
+   });
+ } else {
+   var wrap=document.createElement('div'); wrap.className='chips';
+   Object.keys(DATA.makanan).forEach(function(k){
+     var b=document.createElement('button'); b.className='chip'+(k===current?' active':''); b.innerText=k; b.onclick=(function(n){return function(){pilihRasa(n);};})(k); wrap.appendChild(b);
+   });
+   area.appendChild(wrap);
+ }
+}
+function pilihRasa(nama){
+ current=nama;
+ document.getElementById('nama').value=nama;
+ document.getElementById('listBahan').innerHTML='';
+ DATA[kategori][nama].forEach(function(b){ tambahBahan(b); });
+ renderChips(); hitung(); renderCompare();
+}
+function tambahBahan(data){
+ var d=data||{nama:'',harga:0,jumlah:1};
+ var div=document.createElement('div'); div.className='bahan';
+ div.innerHTML='<button class="del" onclick="this.parentElement.remove();hitung();renderCompare()">✕</button><b>Bahan</b><input class="nm" value="'+d.nama+'"><div class="row"><div><label>Harga Beli Rp</label><input class="hg" type="number" value="'+d.harga+'" oninput="hitung();renderCompare()"></div><div><label>Pakai Berapa?</label><input class="jm" type="number" step="0.01" value="'+d.jumlah+'" oninput="hitung();renderCompare()"></div></div><small>Total: <b class="subtotal">Rp 0</b></small>';
+ document.getElementById('listBahan').appendChild(div);
+}
+function tambahRasaBaru(){
+ var namaBaru=prompt('Nama menu baru-nya apa?');
+ if(!namaBaru) return;
+ var bahan=[];
+ document.querySelectorAll('.bahan').forEach(function(el){ bahan.push({nama:el.querySelector('.nm').value,harga:parseFloat(el.querySelector('.hg').value||0),jumlah:parseFloat(el.querySelector('.jm').value||0)}); });
+ DATA[kategori][namaBaru]=bahan; pilihRasa(namaBaru);
+}
+function hitung(){
+ var totalBahan=0;
+ document.querySelectorAll('.bahan').forEach(function(el){
+  var h=parseFloat(el.querySelector('.hg').value||0);
+  var j=parseFloat(el.querySelector('.jm').value||0);
+  var sub=h*j; totalBahan+=sub;
+  el.querySelector('.subtotal').innerText=rp(sub);
+ });
+ var kemasan=parseFloat(document.getElementById('kemasan').value||0);
+ var ops=parseFloat(document.getElementById('operasional').value||0);
+ var gaji=parseFloat(document.getElementById('gaji').value||0);
+ var porsi=parseFloat(document.getElementById('porsi').value||1);
+ var margin=parseFloat(document.getElementById('margin').value||0);
+ var total=totalBahan+kemasan+ops+gaji;
+ var hpp=total/porsi;
+ var jual=hpp*(1+margin/100);
+ var untung=jual-hpp;
+ document.getElementById('hasil').style.display='block';
+ document.getElementById('hasilNama').innerText='HPP '+document.getElementById('nama').value;
+ document.getElementById('hpp').innerText=rp(hpp);
+ document.getElementById('totalModal').innerText=rp(total);
+ document.getElementById('jual').innerText=rp(jual);
+ document.getElementById('untung').innerText=rp(untung);
+ document.getElementById('untungTotal').innerText=rp(untung*porsi);
+ document.getElementById('saran').innerHTML='Harga ideal CuanKu: <b>'+rp(Math.ceil(jual/500)*500)+'</b>. Jangan jual di bawah <b>'+rp(hpp*1.3)+'</b>!';
+}
+function renderCompare(){
+ var kemasan=parseFloat(document.getElementById('kemasan').value||0);
+ var ops=parseFloat(document.getElementById('operasional').value||0);
+ var gaji=parseFloat(document.getElementById('gaji').value||0);
+ var porsi=parseFloat(document.getElementById('porsi').value||1);
+ var margin=parseFloat(document.getElementById('margin').value||0);
+ var rows=Object.keys(DATA[kategori]).map(function(k){
+  var hb=DATA[kategori][k].reduce(function(a,b){return a+b.harga*b.jumlah;},0);
+  var hpp=(hb+kemasan+ops+gaji)/porsi;
+  return {nama:k,hpp:hpp, jual:hpp*(1+margin/100)};
+ }).sort(function(a,b){return a.hpp-b.hpp;});
+ document.getElementById('compareBody').innerHTML=rows.map(function(r,i){return '<tr><td>'+r.nama+(i===0?' 👑':'')+'</td><td>'+rp(r.hpp)+'</td><td>'+rp(r.jual)+'</td></tr>';}).join('');
+ document.getElementById('compareNote').innerHTML='Paling cuan: <b>'+rows[0].nama+'</b> (HPP '+rp(rows[0].hpp)+'). Paling mahal: <b>'+rows[rows.length-1].nama+'</b> (HPP '+rp(rows[rows.length-1].hpp)+').';
+}
+pilihRasa('Matcha Latte');
+</script>
+</body>
+</html>
