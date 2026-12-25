@@ -1,0 +1,23 @@
+{
+  "name": "CuanKu - Kalkulator HPP",
+  "short_name": "CuanKu",
+  "description": "Hitung HPP - Gram / Ml / Pcs - Gas Cuan!",
+  "start_url": "/cuanku/",
+  "display": "standalone",
+  "background_color": "#FFF7ED",
+  "theme_color": "#ea580c",
+  "icons": [
+    {
+      "src": "cuanku.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "cuanku.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
