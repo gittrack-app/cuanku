@@ -181,11 +181,12 @@ var opts=['gram','kg','ml','liter','pcs','bungkus'];
 return opts.map(function(o){return '<option value="'+o+'"'+(o===selected?' selected':'')+'>'+o+'</option>';}).join('');
 }
 function tambahBahan(data){
-var d=data||{nama:'',harga:0,satuanHarga:'kg',jumlah:10,satuanPakai:'gram'};
+var d=data||{nama:'',harga:0,isi:100,satuanHarga:'gram',jumlah:10,satuanPakai:'gram'};
 var div=document.createElement('div');div.className='bahan';
-div.innerHTML='<button class="del" onclick="this.parentElement.remove();hitung();renderCompare()">X</button><b>Bahan</b><input class="nm" value="'+d.nama+'"><label>Harga Beli Rp</label><div class="row2"><input class="hg" type="number" value="'+d.harga+'" oninput="hitung();renderCompare()"><select class="sh">'+satuanOptions(d.satuanHarga)+'</select></div><small>per (ex: 45000 per kg)</small><label>Pakai Berapa?</label><div class="row2"><input class="jm" type="number" step="0.1" value="'+d.jumlah+'" oninput="hitung();renderCompare()"><select class="sp">'+satuanOptions(d.satuanPakai)+'</select></div><small>Total: <b class="subtotal">Rp 0</b> <span class="detail"></span></small>';
-div.querySelectorAll('select').forEach(function(s){s.onchange=function(){hitung();renderCompare();};});
+div.innerHTML='<button class="del" onclick="this.parentElement.remove();hitung();renderCompare()">X</button><b>Bahan</b><input class="nm" placeholder="Nama Bahan" value="'+d.nama+'"><label>Harga Beli<input type="number" class="hg" value="'+d.harga+'"></label><label>Isi Kemasan<input type="number" class="isi" value="'+d.isi+'"></label><select class="sh">'+satuanOptions(d.satuanHarga)+'</select><label>Jumlah Pakai<input type="number" class="jm" value="'+d.jumlah+'"></label><select class="jm2">'+satuanOptions(d.satuanPakai)+'</select><div class="subtotal">Rp 0</div><div class="detail"></div>';
+div.querySelectorAll('input,select').forEach(function(i){i.onchange=function(){hitung();renderCompare()}});
 document.getElementById('listBahan').appendChild(div);
+}
 }
 function tambahRasaBaru(){
 var namaBaru=prompt('Nama menu baru-nya apa?');
@@ -201,7 +202,8 @@ var h=parseFloat(el.querySelector('.hg').value||0);
 var sh=el.querySelector('.sh').value;
 var j=parseFloat(el.querySelector('.jm').value||0);
 var sp=el.querySelector('.sp').value;
-var sub=hitungSatu(h,sh,j,sp);totalBahan+=sub;
+var isi=parseFloat(el.querySelector('.isi').value||1);
+var sub=hitungSatu(h/isi,sh,j,sj);
 el.querySelector('.subtotal').innerText=rp(sub);
 el.querySelector('.detail').innerText='('+j+' '+sp+' x '+rp(h)+' / '+sh+')';
 });
