@@ -40,13 +40,15 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;fo
 .compare th{background:#fff7ed;text-align:left;padding:8px}.compare td{padding:8px;border-top:1px solid #f5f5f4}
 .footer{text-align:center;font-size:11px;color:#a8a29e;padding:10px}
 .hint{font-size:11px;color:#78716c;background:#fff7ed;padding:8px;border-radius:8px;margin-top:6px;line-height:1.4}
+.sisa{font-size:12px;font-weight:800;color:#166534;background:#dcfce7;padding:8px;border-radius:8px;margin-top:6px}
+.sisa.hab{color:#991b1b;background:#fee2e2}
 </style>
 </head>
 <body>
 <div class="header">
 <img src="cuanku.png" alt="CuanKu" onerror="this.style.display='none'">
 <h1>Cuan<span>Ku</span></h1>
-<p>Hitung HPP - Gram / Ml / Pcs - Gas Cuan!</p>
+<p>Hitung HPP + Sisa Stok - Gas Cuan!</p>
 </div>
 <div class="card">
 <div class="tabs">
@@ -56,13 +58,13 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;fo
 <div id="chipsArea"></div>
 <label>Nama Produk</label><input id="nama" value="Kopi Susu Gula Aren">
 <div class="row">
-<div><label>Gelas Jadi (porsi)</label><input id="porsi" type="number" value="20"></div>
+<div><label>Gelas Jadi (porsi)</label><input id="porsi" type="number" value="20" onchange="hitung();renderCompare()"></div>
 <div><label>Target Untung %</label><input id="margin" type="number" value="50"></div>
 </div>
 </div>
 <div class="card">
-<b>1. Bahan Baku - Harga Per 1 Satuan!</b>
-<div class="hint">Cara isi: Pilih satuan dulu! Gram = harga per 1 gram. Contoh: Matcha Rp 1.000 per gram, pakai 4 gram = Rp 4.000. Kopi Rp 45.000 per Kg, pakai 18 gram = Rp 810.</div>
+<b>1. Bahan Baku - Harga Per 1 Satuan + Sisa Stok!</b>
+<div class="hint">Isi Stok Awal kamu. Contoh: Biji Kopi Stok 1000 gram, Pakai 18 gram x 20 gelas = 360 gram, Sisa 640 gram. Matcha 1000 = Rp 1.000 per gram, pakai 8 gram = Rp 8.000.</div>
 <div id="listBahan"></div>
 <button class="btn-add" onclick="tambahBahan()">+ Tambah Bahan</button>
 <button class="btn-add" style="background:#dcfce7;color:#166534" onclick="tambahRasaBaru()">+ Simpan Sebagai Menu Baru</button>
@@ -89,46 +91,47 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;fo
 <div class="compare"><table><thead><tr><th>Menu</th><th>HPP</th><th>Jual Saran</th></tr></thead><tbody id="compareBody"></tbody></table></div>
 <div class="note" id="compareNote"></div>
 </div>
-<div class="footer">CuanKu - Gram Edition - sigitt wardoyo - Surabaya</div>
+<div class="footer">CuanKu - Stok Edition - sigitt wardoyo - Surabaya</div>
 <script>
 var kategori='minuman';
 var current='Kopi Susu Gula Aren';
 var DATA={
 minuman:{
-'Matcha Latte':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml'}],
-'Matcha Es Kelapa':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml'}],
-'Matcha Brown Sugar':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'}],
-'Strawberry Matcha':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Sirup Strawberry',harga:30000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'}],
-'Mango Matcha':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml'},{nama:'Puree Mangga',harga:20000,satuanHarga:'kg',jumlah:80,satuanPakai:'gram'}],
-'Matcha Oat Latte':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu Oat',harga:35000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Madu',harga:20000,satuanHarga:'liter',jumlah:15,satuanPakai:'ml'}],
-'Matcha Butterscotch':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml'}],
-'Matcha Lychee':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram'},{nama:'Sirup Lychee',harga:35000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml'},{nama:'Air Kelapa',harga:8000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'}],
-'Espresso':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'}],
-'Americano':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Air + Es batu',harga:8000,satuanHarga:'liter',jumlah:200,satuanPakai:'ml'}],
-'Cappuccino':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:10,satuanPakai:'ml'}],
-'Caffe Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:180,satuanPakai:'ml'}],
-'Mocha':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Saus Coklat',harga:35000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram'}],
-'Caramel Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Sirup Caramel',harga:38000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml'}],
-'Hazelnut Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Sirup Hazelnut',harga:40000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml'}],
-'Vanilla Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml'},{nama:'Sirup Vanilla',harga:35000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml'}],
-'Kopi Susu Gula Aren':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'}],
-'Kopi Susu Pandan':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Sirup Pandan',harga:25000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml'}],
-'Kopi Susu Butterscotch':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml'}],
-'Vietnam Drip':[{nama:'Kopi Robusta',harga:35000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram'}],
-'Cold Brew':[{nama:'Biji Kopi',harga:55000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram'},{nama:'Air Mineral',harga:5000,satuanHarga:'liter',jumlah:200,satuanPakai:'ml'}],
-'Es Kelapa Original':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram'}],
-'Es Kelapa Lychee':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Sirup Lychee',harga:35000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram'}],
-'Es Kelapa Lemonade':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Sirup Lemon',harga:28000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'},{nama:'Lemon segar',harga:15000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram'}],
-'Es Kelapa Butterscotch':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml'}],
-'Es Kelapa Brown Sugar':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml'}]
+'Matcha Latte':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Matcha Es Kelapa':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Matcha Brown Sugar':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Strawberry Matcha':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Strawberry',harga:30000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Mango Matcha':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Puree Mangga',harga:20000,satuanHarga:'kg',jumlah:80,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Matcha Oat Latte':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu Oat',harga:35000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Madu',harga:20000,satuanHarga:'liter',jumlah:15,satuanPakai:'ml',stok:500,stokSatuan:'ml'}],
+'Matcha Butterscotch':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Matcha Lychee':[{nama:'Bubuk Matcha',harga:1000,satuanHarga:'gram',jumlah:8,satuanPakai:'gram',stok:100,stokSatuan:'gram'},{nama:'Sirup Lychee',harga:35000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Air Kelapa',harga:8000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:2000,stokSatuan:'ml'}],
+'Espresso':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Americano':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Air + Es batu',harga:8000,satuanHarga:'liter',jumlah:200,satuanPakai:'ml',stok:5000,stokSatuan:'ml'}],
+'Cappuccino':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:10,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Caffe Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:180,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Mocha':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Saus Coklat',harga:35000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Caramel Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Caramel',harga:38000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Hazelnut Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Hazelnut',harga:40000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Vanilla Latte':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:120,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Vanilla',harga:35000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Kopi Susu Gula Aren':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Kopi Susu Pandan':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Pandan',harga:25000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Kopi Susu Butterscotch':[{nama:'Biji Kopi',harga:45000,satuanHarga:'kg',jumlah:18,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:150,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:25,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Vietnam Drip':[{nama:'Kopi Robusta',harga:35000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Cold Brew':[{nama:'Biji Kopi',harga:55000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Air Mineral',harga:5000,satuanHarga:'liter',jumlah:200,satuanPakai:'ml',stok:5000,stokSatuan:'ml'}],
+'Es Kelapa Original':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Gula cair',harga:15000,satuanHarga:'liter',jumlah:20,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Es Kelapa Lychee':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Sirup Lychee',harga:35000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'SKM',harga:12000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Es Kelapa Lemonade':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Sirup Lemon',harga:28000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Lemon segar',harga:15000,satuanHarga:'kg',jumlah:20,satuanPakai:'gram',stok:1000,stokSatuan:'gram'}],
+'Es Kelapa Butterscotch':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Sirup Butterscotch',harga:42000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}],
+'Es Kelapa Brown Sugar':[{nama:'Kelapa muda',harga:8000,satuanHarga:'pcs',jumlah:1,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Gula Aren Cair',harga:25000,satuanHarga:'liter',jumlah:30,satuanPakai:'ml',stok:1000,stokSatuan:'ml'},{nama:'Susu UHT',harga:18000,satuanHarga:'liter',jumlah:100,satuanPakai:'ml',stok:1000,stokSatuan:'ml'}]
 },
 makanan:{
-'Mie Ayam Original':[{nama:'Mie kuning',harga:15000,satuanHarga:'kg',jumlah:100,satuanPakai:'gram'},{nama:'Ayam',harga:34000,satuanHarga:'kg',jumlah:80,satuanPakai:'gram'},{nama:'Sawi',harga:5000,satuanHarga:'pcs',jumlah:0.3,satuanPakai:'pcs'},{nama:'Bumbu',harga:30000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram'}],
-'Nasi Goreng':[{nama:'Beras',harga:14000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram'},{nama:'Telur',harga:28000,satuanHarga:'kg',jumlah:50,satuanPakai:'gram'},{nama:'Ayam / Sosis',harga:35000,satuanHarga:'kg',jumlah:60,satuanPakai:'gram'},{nama:'Bumbu + Kecap',harga:20000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram'}],
-'Ayam Geprek':[{nama:'Ayam',harga:34000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram'},{nama:'Tepung Crispy',harga:18000,satuanHarga:'kg',jumlah:50,satuanPakai:'gram'},{nama:'Cabai + Bawang',harga:30000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram'},{nama:'Nasi',harga:14000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram'}]
+'Mie Ayam Original':[{nama:'Mie kuning',harga:15000,satuanHarga:'kg',jumlah:100,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Ayam',harga:34000,satuanHarga:'kg',jumlah:80,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Sawi',harga:5000,satuanHarga:'pcs',jumlah:0.3,satuanPakai:'pcs',stok:10,stokSatuan:'pcs'},{nama:'Bumbu',harga:30000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram',stok:500,stokSatuan:'gram'}],
+'Nasi Goreng':[{nama:'Beras',harga:14000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram',stok:2000,stokSatuan:'gram'},{nama:'Telur',harga:28000,satuanHarga:'kg',jumlah:50,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Ayam / Sosis',harga:35000,satuanHarga:'kg',jumlah:60,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Bumbu + Kecap',harga:20000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram',stok:500,stokSatuan:'gram'}],
+'Ayam Geprek':[{nama:'Ayam',harga:34000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Tepung Crispy',harga:18000,satuanHarga:'kg',jumlah:50,satuanPakai:'gram',stok:1000,stokSatuan:'gram'},{nama:'Cabai + Bawang',harga:30000,satuanHarga:'kg',jumlah:30,satuanPakai:'gram',stok:500,stokSatuan:'gram'},{nama:'Nasi',harga:14000,satuanHarga:'kg',jumlah:150,satuanPakai:'gram',stok:2000,stokSatuan:'gram'}]
 }
 };
 function rp(n){return 'Rp '+Math.round(n).toLocaleString('id-ID');}
+function toBase(v,satuan){if(satuan==='kg'||satuan==='liter') return v*1000; return v;}
 function hitungSatu(harga,satuanHarga,jumlah,satuanPakai){
 var baseHarga=(satuanHarga==='kg'||satuanHarga==='liter')?1000:1;
 var hargaPerBase=harga/baseHarga;
@@ -180,9 +183,10 @@ var opts=['gram','kg','ml','liter','pcs','bungkus'];
 return opts.map(function(o){return '<option value="'+o+'"'+(o===selected?' selected':'')+'>'+o+'</option>';}).join('');
 }
 function tambahBahan(data){
-var d=data||{nama:'',harga:0,satuanHarga:'gram',jumlah:10,satuanPakai:'gram'};
+var d=data||{nama:'',harga:0,satuanHarga:'gram',jumlah:10,satuanPakai:'gram',stok:1000,stokSatuan:'gram'};
+if(d.stok==null) d.stok=1000; if(!d.stokSatuan) d.stokSatuan=d.satuanPakai;
 var div=document.createElement('div');div.className='bahan';
-div.innerHTML='<button class="del" onclick="this.parentElement.remove();hitung();renderCompare()">X</button><b>Bahan</b><input class="nm" placeholder="Nama Bahan" value="'+d.nama+'"><label>Harga Beli per 1 <span class="satuanLabel">'+d.satuanHarga+'</span><input type="number" class="hg" value="'+d.harga+'"></label><select class="sh" onchange="this.parentElement.querySelector(\'.satuanLabel\').innerText=this.value;hitung();renderCompare()">'+satuanOptions(d.satuanHarga)+'</select><label>Pakai Berapa?<input type="number" class="jm" value="'+d.jumlah+'"></label><select class="jm2">'+satuanOptions(d.satuanPakai)+'</select><div class="subtotal">Rp 0</div><div class="detail"></div>';
+div.innerHTML='<button class="del" onclick="this.parentElement.remove();hitung();renderCompare()">X</button><b>Bahan</b><input class="nm" placeholder="Nama Bahan" value="'+d.nama+'"><label>Harga Beli per 1 '+d.satuanHarga+'<input type="number" class="hg" value="'+d.harga+'"></label><select class="sh">'+satuanOptions(d.satuanHarga)+'</select><label>Pakai per Gelas<input type="number" class="jm" value="'+d.jumlah+'"></label><select class="jm2">'+satuanOptions(d.satuanPakai)+'</select><label>Stok Awal Kamu<input type="number" class="stok" value="'+d.stok+'"></label><select class="stokSat">'+satuanOptions(d.stokSatuan)+'</select><div class="subtotal">Rp 0</div><div class="detail"></div><div class="sisa">Sisa: -</div>';
 div.querySelectorAll('input,select').forEach(function(i){i.onchange=function(){hitung();renderCompare()}});
 document.getElementById('listBahan').appendChild(div);
 }
@@ -190,60 +194,14 @@ function tambahRasaBaru(){
 var namaBaru=prompt('Nama menu baru-nya apa?');
 if(!namaBaru)return;
 var bahan=[];
-document.querySelectorAll('.bahan').forEach(function(el){bahan.push({nama:el.querySelector('.nm').value,harga:parseFloat(el.querySelector('.hg').value||0),satuanHarga:el.querySelector('.sh').value,jumlah:parseFloat(el.querySelector('.jm').value||0),satuanPakai:el.querySelector('.jm2').value});});
+document.querySelectorAll('.bahan').forEach(function(el){bahan.push({nama:el.querySelector('.nm').value,harga:parseFloat(el.querySelector('.hg').value||0),satuanHarga:el.querySelector('.sh').value,jumlah:parseFloat(el.querySelector('.jm').value||0),satuanPakai:el.querySelector('.jm2').value,stok:parseFloat(el.querySelector('.stok').value||0),stokSatuan:el.querySelector('.stokSat').value});});
 DATA[kategori][namaBaru]=bahan;pilihRasa(namaBaru);
 }
 function hitung(){
 var totalBahan=0;
+var porsi=parseFloat(document.getElementById('porsi').value||1);
 document.querySelectorAll('.bahan').forEach(function(el){
 var h=parseFloat(el.querySelector('.hg').value||0);
 var sh=el.querySelector('.sh').value;
 var j=parseFloat(el.querySelector('.jm').value||0);
-var sj=el.querySelector('.jm2').value;
-var sub=hitungSatu(h,sh,j,sj);
-totalBahan+=sub;
-el.querySelector('.subtotal').innerText=rp(sub);
-el.querySelector('.detail').innerText='('+j+' '+sj+' x '+rp(h)+' per 1 '+sh+')';
-});
-var kemasan=parseFloat(document.getElementById('kemasan').value||0);
-var ops=parseFloat(document.getElementById('operasional').value||0);
-var gaji=parseFloat(document.getElementById('gaji').value||0);
-var porsi=parseFloat(document.getElementById('porsi').value||1);
-var margin=parseFloat(document.getElementById('margin').value||0);
-var total=totalBahan+kemasan+ops+gaji;
-var hpp=total/porsi;
-var jual=hpp*(1+margin/100);
-var untung=jual-hpp;
-document.getElementById('hasil').style.display='block';
-document.getElementById('hasilNama').innerText='HPP '+document.getElementById('nama').value;
-document.getElementById('hpp').innerText=rp(hpp);
-document.getElementById('totalModal').innerText=rp(total);
-document.getElementById('jual').innerText=rp(jual);
-document.getElementById('untung').innerText=rp(untung);
-document.getElementById('untungTotal').innerText=rp(untung*porsi);
-document.getElementById('saran').innerHTML='Harga ideal CuanKu: <b>'+rp(Math.ceil(jual/500)*500)+'</b>. Jangan jual di bawah <b>'+rp(hpp*1.3)+'</b>!';
-}
-function renderCompare(){
-var kemasan=parseFloat(document.getElementById('kemasan').value||0);
-var ops=parseFloat(document.getElementById('operasional').value||0);
-var gaji=parseFloat(document.getElementById('gaji').value||0);
-var porsi=parseFloat(document.getElementById('porsi').value||1);
-var margin=parseFloat(document.getElementById('margin').value||0);
-var rows=Object.keys(DATA[kategori]).map(function(k){
-var hb=DATA[kategori][k].reduce(function(a,b){return a+hitungSatu(b.harga,b.satuanHarga,b.jumlah,b.satuanPakai);},0);
-var hpp=(hb+kemasan+ops+gaji)/porsi;
-return {nama:k,hpp:hpp,jual:hpp*(1+margin/100)};
-}).sort(function(a,b){return a.hpp-b.hpp;});
-document.getElementById('compareBody').innerHTML=rows.map(function(r,i){return '<tr><td>'+r.nama+'</td><td>'+rp(r.hpp)+'</td><td>'+rp(r.jual)+'</td></tr>';}).join('');
-document.getElementById('compareNote').innerHTML='Paling cuan: <b>'+rows[0].nama+'</b> (HPP '+rp(rows[0].hpp)+'). Paling mahal: <b>'+rows[rows.length-1].nama+'</b> (HPP '+rp(rows[rows.length-1].hpp)+').';
-}
-pilihRasa('Kopi Susu Gula Aren');
-</script>
-<script>
-if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
-</script>
-<link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#ea580c">
-<link rel="apple-touch-icon" href="cuanku.png">
-</body>
-</html>
+var sj=el.querySe
