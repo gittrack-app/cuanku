@@ -42,13 +42,19 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;fo
 .hint{font-size:11px;color:#78716c;background:#fff7ed;padding:8px;border-radius:8px;margin-top:6px;line-height:1.4}
 .sisa{font-size:12px;font-weight:800;color:#166534;background:#dcfce7;padding:8px;border-radius:8px;margin-top:6px}
 .sisa.hab{color:#991b1b;background:#fee2e2}
+.sisa.warn{color:#92400e;background:#fef3c7}
+.belanja-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;margin-top:8px;font-size:13px;font-weight:700}
+.belanja-item small{display:block;font-weight:600;font-size:11px;opacity:.8}
+.belanja-red{background:#fee2e2;color:#991b1b;border:1px solid #fecaca}
+.belanja-yellow{background:#fef3c7;color:#92400e;border:1px solid #fde68a}
+.belanja-green{background:#dcfce7;color:#166534;border:1px solid #bbf7d0}
 </style>
 </head>
 <body>
 <div class="header">
 <img src="cuanku.png" alt="CuanKu" onerror="this.style.display='none'">
 <h1>Cuan<span>Ku</span></h1>
-<p>Hitung HPP + Sisa Stok - Gas Cuan!</p>
+<p>Hitung HPP + Sisa Stok + List Belanja!</p>
 </div>
 <div class="card">
 <div class="tabs">
@@ -85,6 +91,12 @@ button{width:100%;padding:13px;border:none;border-radius:12px;font-weight:800;fo
 <div class="box"><small>Untung / Produksi</small><b id="untungTotal">Rp 0</b></div>
 </div>
 <div class="note" id="saran"></div>
+</div>
+<div class="card">
+<b>🛒 List Belanja - Buat Menu Ini</b>
+<div class="hint">🔴 Merah = tinggal dikit (&lt;20%) harus beli! 🟡 Kuning = tinggal setengah (&lt;50%) siap-siap! 🟢 Hijau = masih banyak, aman!</div>
+<div id="belanjaList"></div>
+<div class="note" id="belanjaNote"></div>
 </div>
 <div class="card">
 <b>Bandingin Semua Menu <span id="compareKategori">Minuman</span></b>
@@ -192,16 +204,4 @@ document.getElementById('listBahan').appendChild(div);
 }
 function tambahRasaBaru(){
 var namaBaru=prompt('Nama menu baru-nya apa?');
-if(!namaBaru)return;
-var bahan=[];
-document.querySelectorAll('.bahan').forEach(function(el){bahan.push({nama:el.querySelector('.nm').value,harga:parseFloat(el.querySelector('.hg').value||0),satuanHarga:el.querySelector('.sh').value,jumlah:parseFloat(el.querySelector('.jm').value||0),satuanPakai:el.querySelector('.jm2').value,stok:parseFloat(el.querySelector('.stok').value||0),stokSatuan:el.querySelector('.stokSat').value});});
-DATA[kategori][namaBaru]=bahan;pilihRasa(namaBaru);
-}
-function hitung(){
-var totalBahan=0;
-var porsi=parseFloat(document.getElementById('porsi').value||1);
-document.querySelectorAll('.bahan').forEach(function(el){
-var h=parseFloat(el.querySelector('.hg').value||0);
-var sh=el.querySelector('.sh').value;
-var j=parseFloat(el.querySelector('.jm').value||0);
-var sj=el.querySe
+if(!namaBaru)r
