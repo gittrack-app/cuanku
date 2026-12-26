@@ -4,6 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>CuanKu - Kalkulator HPP</title>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ea580c">
+<link rel="apple-touch-icon" href="cuanku.png">
 <style>
 *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
 body{margin:0;background:#FFF7ED;padding:16px;color:#1c1917}
@@ -236,5 +239,11 @@ document.getElementById('compareNote').innerHTML='Paling cuan: <b>'+rows[0].nama
 }
 pilihRasa('Kopi Susu Gula Aren');
 </script>
+  <script>
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js'); }
+  </script>
+  <link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#ea580c">
+<link rel="apple-touch-icon" href="cuanku.png">
 </body>
 </html>
